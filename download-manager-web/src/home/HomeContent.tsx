@@ -22,7 +22,7 @@ export const HomeContent = () => {
                         <div className="ms-2 me-auto">
                             <div className="fw-bold">Public C4GH key</div>
                             -----BEGIN CRYPT4GH PUBLIC KEY-----
-                            wdf5u+B8KlLtVo5X/3gVn3Y5+O2X9hAzogAk3TgFTCs=
+                            hcPMEmwfrwsPZ3UKXzOJgO2rMiDmBhwqsPDPMN4tmXo=
                             -----END CRYPT4GH PUBLIC KEY-----
                         </div>
                     </ListGroup.Item>
