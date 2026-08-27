@@ -44,6 +44,11 @@ public class JwtService {
                 generateCookie(username, refreshExpiration, refreshTokenName, REFRESH_TOKEN));
     }
 
+    /** Builds expired token/refreshToken cookies so the browser removes them on sign-out. */
+    public AuthenticationResponse expireTokens() {
+        return new AuthenticationResponse(expireCookie(tokenName), expireCookie(refreshTokenName));
+    }
+
     public void validate(String token) {
         if (token == null) {
             throw new SecurityException();
@@ -90,6 +95,15 @@ public class JwtService {
         cookie.setSecure(true);
         cookie.setHttpOnly(true);
         cookie.setMaxAge((int) (jwtExpiration / 1000));
+        cookie.setPath("/");
+        return cookie;
+    }
+
+    private Cookie expireCookie(String name) {
+        Cookie cookie = new Cookie(name, "");
+        cookie.setSecure(true);
+        cookie.setHttpOnly(true);
+        cookie.setMaxAge(0);
         cookie.setPath("/");
         return cookie;
     }

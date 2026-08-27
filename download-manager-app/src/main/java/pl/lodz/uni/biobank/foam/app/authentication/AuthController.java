@@ -42,7 +42,10 @@ public class AuthController {
     }
 
     @PostMapping("sign-out")
-    public void sigOut(HttpServletResponse response) {
+    public void signOut(HttpServletResponse response) {
+        AuthenticationResponse expired = service.expireTokens();
+        response.addCookie(expired.token());
+        response.addCookie(expired.refreshToken());
         response.addHeader(CLEAR_SITE_DATA_HEADER, "\"cache\", \"cookies\"");
         response.setStatus(HttpStatus.NO_CONTENT.value());
         SecurityContextHolder.clearContext();

@@ -52,8 +52,11 @@ public class SecurityConfiguration extends GlobalAuthenticationConfigurerAdapter
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .cors(c -> c.configurationSource(corsConfigurationSource()))
-                .exceptionHandling(h-> h.authenticationEntryPoint(entryPoint))
-                .logout((logout) -> logout.logoutUrl("api/auth/sign-out"));
+                .exceptionHandling(h-> h.authenticationEntryPoint(entryPoint));
+        // Sign-out is handled entirely by AuthController#signOut, which expires the JWT cookies.
+        // Registering http.logout(...) here would install a LogoutFilter that intercepts
+        // POST /api/auth/sign-out before it reaches the controller, making that logic dead code
+        // and leaving the token/refreshToken cookies in place after "logging out".
 
         return http.build();
     }

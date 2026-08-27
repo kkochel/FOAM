@@ -28,6 +28,10 @@ public class AuthService {
         return jwtService.refreshToken(refreshToken);
     }
 
+    public AuthenticationResponse expireTokens() {
+        return jwtService.expireTokens();
+    }
+
     public HttpStatus isAuthenticated(String token) {
         if (token == null) {
             return HttpStatus.UNAUTHORIZED;
