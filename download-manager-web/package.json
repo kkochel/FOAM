@@ -7,30 +7,35 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "deps": "npm-check-updates -u && npm install"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.18.1",
-    "@tanstack/react-query-devtools": "^5.18.1",
-    "axios": "1.7.4",
-    "bootstrap": "^5.3.3",
-    "js-cookie": "^3.0.5",
-    "license-report": "^6.7.0",
-    "npm-check-updates": "^17.1.3",
-    "react": "^18.2.0",
-    "react-bootstrap": "^2.10.5",
-    "react-bootstrap-icons": "^1.10.3",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.27.0"
+    "@tanstack/react-query": "^5.101.0",
+    "@tanstack/react-query-devtools": "^5.101.0",
+    "axios": "1.18.0",
+    "bootstrap": "^5.3.8",
+    "js-cookie": "^3.0.8",
+    "license-report": "^6.8.5",
+    "npm-check": "^6.0.1",
+    "npm-check-updates": "^22.2.3",
+    "react": "^19.2.7",
+    "react-bootstrap": "^2.10.10",
+    "react-bootstrap-icons": "^1.11.6",
+    "react-dom": "^19.2.7",
+    "react-router-dom": "^7.18.0"
   },
   "devDependencies": {
-    "@testing-library/react": "^16.0.1",
-    "@types/react": "^18.3.11",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.2.1",
-    "sass": "^1.79.5",
-    "typescript": "^5.6.3",
-    "vite": "^5.4.8",
-    "vitest": "^2.1.2"
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.2",
+    "axios-mock-adapter": "^2.1.0",
+    "jsdom": "^29.1.1",
+    "sass": "^1.101.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.9"
   }
 }

@@ -18,6 +18,10 @@ import java.util.Optional;
 public class OutboxAuthenticator implements PasswordAuthenticator, PublickeyAuthenticator {
     private static final Logger log = LoggerFactory.getLogger(OutboxAuthenticator.class);
 
+    // Well-formed BCrypt hash used only to equalize response time when the user does not exist,
+    // preventing username enumeration via timing side-channel. Its plaintext is irrelevant.
+    private static final String DUMMY_BCRYPT_HASH = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
+
     private final CegaUserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -32,6 +36,8 @@ public class OutboxAuthenticator implements PasswordAuthenticator, PublickeyAuth
         Optional<CegaUser> user = userRepository.findByUsername(username);
 
         if (user.isEmpty()) {
+            // Run a dummy comparison so a missing user takes the same time as a wrong password.
+            passwordEncoder.matches(password, DUMMY_BCRYPT_HASH);
             log.info("User {} has not been authenticated.", username);
             return false;
         }

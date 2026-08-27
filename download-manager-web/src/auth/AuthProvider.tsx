@@ -1,8 +1,8 @@
 import {createContext, Dispatch, FC, ReactNode, SetStateAction, useEffect, useState} from "react";
 import {NavigateFunction} from "react-router-dom";
-import {axiosClient} from "../main.tsx";
+import {axiosClient} from "../api/httpClient.ts";
 
-const handleSignOut = (setAuthenticated: Dispatch<SetStateAction<boolean>>, navigate: NavigateFunction) => {
+export const handleSignOut = (setAuthenticated: Dispatch<SetStateAction<boolean>>, navigate: NavigateFunction) => {
     axiosClient.post("api/auth/sign-out")
         .then(response => {
             if (response.status > 200) {
@@ -16,7 +16,7 @@ const handleSignOut = (setAuthenticated: Dispatch<SetStateAction<boolean>>, navi
         })
 }
 
-const handleSignIn = (setAuthenticated: Dispatch<SetStateAction<boolean>>, navigate: NavigateFunction, request: SingInRequest): Promise<number> => {
+export const handleSignIn = (setAuthenticated: Dispatch<SetStateAction<boolean>>, navigate: NavigateFunction, request: SingInRequest): Promise<number> => {
     return axiosClient.post("/api/auth/sign-in", request)
         .then(response => {
             if (response.status === 200) {

@@ -1,6 +1,7 @@
 package pl.lodz.uni.biobank.foam.app;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.server.CookieSameSiteSupplier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -67,6 +68,16 @@ public class SecurityConfiguration extends GlobalAuthenticationConfigurerAdapter
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
+    }
+
+    /**
+     * Marks the authentication cookies as SameSite=Strict so the browser does not attach them to
+     * cross-site requests. Combined with the restrictive CORS policy this mitigates CSRF against the
+     * cookie-authenticated, state-changing API endpoints.
+     */
+    @Bean
+    public CookieSameSiteSupplier authCookiesSameSiteSupplier() {
+        return CookieSameSiteSupplier.ofStrict().whenHasNameMatching("token|refreshToken");
     }
 
 }

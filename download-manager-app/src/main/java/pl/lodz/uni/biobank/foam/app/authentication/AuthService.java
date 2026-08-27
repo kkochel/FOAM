@@ -34,7 +34,7 @@ public class AuthService {
         }
         
         try {
-            jwtService.validate(token);
+            jwtService.validateAccessToken(token);
             return HttpStatus.OK;
         } catch (Exception e) {
             return HttpStatus.UNAUTHORIZED;

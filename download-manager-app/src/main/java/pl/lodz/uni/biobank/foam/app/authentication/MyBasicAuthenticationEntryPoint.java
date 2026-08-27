@@ -1,6 +1,5 @@
 package pl.lodz.uni.biobank.foam.app.authentication;
 
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -10,17 +9,24 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.Optional;
 
 @Component
 public class MyBasicAuthenticationEntryPoint implements AuthenticationEntryPoint {
     @Override
-    public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
-            Optional<Cookie> refreshTokenCookie = Arrays.stream(request.getCookies()).filter(c -> c.getName().equals("refreshToken")).findAny();
-            Optional<Cookie> tokenCookie = Arrays.stream(request.getCookies()).filter(c -> c.getName().equals("token")).findAny();
+    public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException {
+        boolean hasToken = hasCookie(request, "token");
+        boolean hasRefreshToken = hasCookie(request, "refreshToken");
 
-            if (tokenCookie.isEmpty() && refreshTokenCookie.isPresent()) {
-                response.sendError(HttpServletResponse.SC_PRECONDITION_FAILED);
-            }
+        if (!hasToken && hasRefreshToken) {
+            // Access token gone but refresh token still present: signal the client to refresh.
+            response.sendError(HttpServletResponse.SC_PRECONDITION_FAILED);
+        } else {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+        }
+    }
+
+    private static boolean hasCookie(HttpServletRequest request, String name) {
+        Cookie[] cookies = request.getCookies();
+        return cookies != null && Arrays.stream(cookies).anyMatch(c -> c.getName().equals(name));
     }
 }

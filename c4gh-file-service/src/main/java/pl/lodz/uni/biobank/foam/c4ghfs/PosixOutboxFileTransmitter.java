@@ -41,7 +41,7 @@ public class PosixOutboxFileTransmitter implements OutboxFileTransmitter {
             outboxFile.close();
         } catch (IOException e) {
             stageSender.handleSend(new FileExportEvent(task.fileId(), task.username(), task.taskId(), ExportStage.FAILED));
-            log.error("Unable to close stream for task: {}", task);
+            log.error("Unable to close stream for task with id: {}", task.taskId());
             throw new RuntimeException(e);
         }
         log.info("End copy file to outbox of file from task with id: {}", taskId);
@@ -57,7 +57,7 @@ public class PosixOutboxFileTransmitter implements OutboxFileTransmitter {
             FileUtils.copyToFile(outboxFile, file);
         } catch (IOException e) {
             stageSender.handleSend(new FileExportEvent(task.fileId(), task.username(), task.taskId(), ExportStage.FAILED));
-            log.error("Unable to copy file for task: {}", task);
+            log.error("Unable to copy file for task with id: {}", task.taskId());
             throw new RuntimeException(e);
         }
     }

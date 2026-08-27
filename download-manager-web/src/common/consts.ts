@@ -1,4 +1,4 @@
-import {axiosClient} from "../main";
+import {axiosClient} from "../api/httpClient.ts";
 
 export const fetchData = <T>(href: string): Promise<T> =>
     axiosClient.get(href,).then((response) => response.data);

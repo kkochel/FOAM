@@ -17,6 +17,17 @@ jobs:
       packages: write
 
     steps:
+      - name: Validate release tag format
+        # Kontrakt z ArgoCD Image Updater (foam-charts): tag MUSI mieć postać X.Y.Z-c4gh-fs,
+        # inaczej Image Updater go nie wykryje. Fail-fast zanim cokolwiek zbudujemy.
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+-c4gh-fs$ ]]; then
+            echo "::error::Tag '$TAG' nie pasuje do wzorca X.Y.Z-c4gh-fs wymaganego przez ArgoCD Image Updater."
+            exit 1
+          fi
+          echo "Tag formatu OK: $TAG"
+
       - name: Checkout repository
         uses: actions/checkout@v3
 
@@ -32,6 +43,11 @@ jobs:
         uses: docker/metadata-action@9ec57ed1fcdbf14dcef7dfbe97b2010124a938b7
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # Tag obrazu = nazwa git-tagu (np. 0.0.12-c4gh-fs); nie dodawaj "latest".
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=${{ github.ref_name }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@f2a1d5e99d037542a71f64918e516c093c6f3fc4

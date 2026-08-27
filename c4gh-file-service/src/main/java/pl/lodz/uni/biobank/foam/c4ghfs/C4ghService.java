@@ -42,7 +42,7 @@ public class C4ghService {
             return archiveFileTransmitter.getFile(task.filePath());
         } catch (IOException e) {
             stageSender.handleSend(new FileExportEvent(task.fileId(), task.username(), task.taskId(), ExportStage.FAILED));
-            log.error("Unable get file for task: {}", task);
+            log.error("Unable to get file for task with id: {}", task.taskId());
             throw new RuntimeException(e);
         }
     }
@@ -54,7 +54,7 @@ public class C4ghService {
             return Crypt4GHUtils.getInstance().setRecipient(Hex.decodeHex(task.header()), privateKey, recipientPublicKey).serialize();
         } catch (DecoderException | GeneralSecurityException | IOException e) {
             stageSender.handleSend(new FileExportEvent(task.fileId(), task.username(), task.taskId(), ExportStage.FAILED));
-            log.error("Re-encryption has failed for task: {}", task);
+            log.error("Re-encryption has failed for task with id: {}", task.taskId());
             throw new RuntimeException(e);
         }
     }

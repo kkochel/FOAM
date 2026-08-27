@@ -6,6 +6,6 @@ import org.springframework.data.repository.query.Param;
 
 public interface DatasetFileRepository extends JpaRepository<DatasetFile, Long> {
 
-    @Query("FROM DatasetFile df WHERE df.stableId = :stableId")
-    DatasetFile getFile(@Param("stableId") String stableId);
+    @Query("FROM DatasetFile df WHERE df.stableId = :stableId AND df.dataset.stableId = :datasetId")
+    DatasetFile getFile(@Param("datasetId") String datasetId, @Param("stableId") String stableId);
 }

@@ -48,7 +48,10 @@ public class DatasetService {
 
     public FileData getFileById(String datasetID, String fileId, String username) throws DatasetAccessDeniedException {
         checkPermission(datasetID, username);
-        DatasetFile file = fileRepository.getFile(fileId);
+        DatasetFile file = fileRepository.getFile(datasetID, fileId);
+        if (file == null) {
+            throw new DatasetAccessDeniedException(String.format("User: %s requested file: %s that does not belong to dataset: %s", username, fileId, datasetID));
+        }
         return new FileData(file.getStableId(), file.getFileName(), file.getArchiveFilePath(), file.getArchiveFileSize(), file.getDecryptedFileSize(), file.getHeader());
     }
 
@@ -68,7 +71,7 @@ public class DatasetService {
 
     private void checkPermission(String datasetId, String username) throws DatasetAccessDeniedException {
         PermissionStatus permissionStatus = permissionService.datasetStatusForUser(datasetId, username);
-        if (PermissionStatus.REVOKED.equals(permissionStatus)) {
+        if (!PermissionStatus.AVAILABLE.equals(permissionStatus)) {
             throw new DatasetAccessDeniedException(String.format("User: %s try get access to dataset: %s", username, datasetId));
         }
     }

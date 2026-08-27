@@ -6,49 +6,17 @@ import {createBrowserRouter, RouterProvider,} from "react-router-dom"
 import {ErrorPage} from "./ErrorPage.tsx";
 import {SignIn} from "./sign-in/SignIn.tsx";
 import {Dashboard} from "./dashboard/Dashboard.tsx";
-import axios from "axios";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {ReactQueryDevtools} from "@tanstack/react-query-devtools";
 import {DashboardView} from "./dashboard/DashboardView.tsx";
 import './assets/custom.scss'
 import {AuthProvider} from "./auth/AuthProvider.tsx";
-import {AppSettings} from "./api/AppSettings.ts";
 import {Container} from "react-bootstrap";
 import {PrivateRoute} from "./auth/PrivateRoute.tsx";
 import {WcagProvider} from "./common/WcagContextProvider.tsx";
 import {DeclarationOfAvailability} from "./common/DeclarationOfAvailability.tsx";
-
-export const axiosClient = axios.create({
-    withCredentials: true,
-    baseURL: AppSettings.DOMAIN,
-    timeout: 4000,
-    headers: {
-        "Accept": "application/json",
-        "Content-Type": "application/json; charset=utf-8",
-    },
-})
-
-
-const refreshAccessToken = () => {
-    axiosClient.post("/api/auth/refresh-token", {})
-}
-
-axiosClient.interceptors.response.use(async (response) => {
-    return response
-}, function (error) {
-    const originalConfig = error.config;
-
-    if (error.response.status === 412) {
-        refreshAccessToken();
-        return axiosClient(originalConfig);
-    }
-
-    if (error.response.status === 403) {
-        window.location.href = '/sign-in';
-    }
-
-    return Promise.reject(error);
-})
+// Imported for its side effect: registers the axios client and its interceptors at bootstrap.
+import "./api/httpClient.ts";
 
 const queryClient = new QueryClient({
     defaultOptions: {

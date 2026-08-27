@@ -7,7 +7,6 @@ import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.http.Cookie;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -15,6 +14,10 @@ import java.util.Date;
 
 @Service
 public class JwtService {
+    private static final String TOKEN_USE_CLAIM = "token_use";
+    private static final String ACCESS_TOKEN = "access";
+    private static final String REFRESH_TOKEN = "refresh";
+
     @Value("${application.jwt.secret-key}")
     private String applicationKey;
     @Value("${application.jwt.expiration}")
@@ -28,13 +31,17 @@ public class JwtService {
 
     public AuthenticationResponse generateTokens(Authentication authenticate) {
         UserDetailsImpl user = (UserDetailsImpl) authenticate.getPrincipal();
-        return new AuthenticationResponse(generateCookie(user, jwtExpiration, tokenName), generateCookie(user, refreshExpiration, refreshTokenName));
+        return new AuthenticationResponse(
+                generateCookie(user.getUsername(), jwtExpiration, tokenName, ACCESS_TOKEN),
+                generateCookie(user.getUsername(), refreshExpiration, refreshTokenName, REFRESH_TOKEN));
     }
 
     public AuthenticationResponse refreshToken(String refreshToken) {
-        validate(refreshToken);
+        validateRefreshToken(refreshToken);
         String username = getUsername(refreshToken);
-        return new AuthenticationResponse(generateCookie(username, jwtExpiration, tokenName), generateCookie(username, refreshExpiration, refreshTokenName));
+        return new AuthenticationResponse(
+                generateCookie(username, jwtExpiration, tokenName, ACCESS_TOKEN),
+                generateCookie(username, refreshExpiration, refreshTokenName, REFRESH_TOKEN));
     }
 
     public void validate(String token) {
@@ -49,6 +56,18 @@ public class JwtService {
         }
     }
 
+    /** Validates signature/expiry and that the token is an access token (not a refresh token). */
+    public void validateAccessToken(String token) {
+        validate(token);
+        requireTokenUse(token, ACCESS_TOKEN);
+    }
+
+    /** Validates signature/expiry and that the token is a refresh token (not an access token). */
+    public void validateRefreshToken(String token) {
+        validate(token);
+        requireTokenUse(token, REFRESH_TOKEN);
+    }
+
     public String getUsername(String token) {
         return Jwts.parser()
                 .verifyWith(key()).build().parseSignedClaims(token)
@@ -56,22 +75,29 @@ public class JwtService {
                 .getSubject();
     }
 
-    private Cookie generateCookie(UserDetails userDetails, long jwtExpiration, String name) {
-        return generateCookie(userDetails.getUsername(), jwtExpiration, name);
+    private void requireTokenUse(String token, String expectedUse) {
+        String tokenUse = Jwts.parser()
+                .verifyWith(key()).build().parseSignedClaims(token)
+                .getPayload()
+                .get(TOKEN_USE_CLAIM, String.class);
+        if (!expectedUse.equals(tokenUse)) {
+            throw new SecurityException("Unexpected token use: " + tokenUse);
+        }
     }
 
-    private Cookie generateCookie(String userName, long jwtExpiration, String name) {
-        Cookie cookie = new Cookie(name, generateToken(userName, jwtExpiration));
+    private Cookie generateCookie(String userName, long jwtExpiration, String name, String tokenUse) {
+        Cookie cookie = new Cookie(name, generateToken(userName, jwtExpiration, tokenUse));
         cookie.setSecure(true);
         cookie.setHttpOnly(true);
-        cookie.setMaxAge((int) jwtExpiration / 1000);
+        cookie.setMaxAge((int) (jwtExpiration / 1000));
         cookie.setPath("/");
         return cookie;
     }
 
-    private String generateToken(String username, long jwtExpiration) {
+    private String generateToken(String username, long jwtExpiration, String tokenUse) {
         return Jwts.builder()
                 .subject(username)
+                .claim(TOKEN_USE_CLAIM, tokenUse)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
                 .signWith(key())
