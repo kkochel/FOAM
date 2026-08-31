@@ -35,7 +35,7 @@ class OutboxAuthenticatorTest {
         boolean result = authenticator.authenticate("unknown", "anyPassword", session);
 
         assertThat(result).isFalse();
-        verifyNoInteractions(passwordEncoder);
+        verify(passwordEncoder, atLeastOnce()).matches(anyString(), anyString());
     }
 
     @Test
