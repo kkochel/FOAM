@@ -66,4 +66,11 @@ describe("axiosClient interceptor", () => {
         });
         expect(window.location.href).toBe("");
     });
+
+    it("rejects network errors (no response) without throwing in the interceptor", async () => {
+        mock.onGet("/unreachable").networkError();
+
+        await expect(axiosClient.get("/unreachable")).rejects.toBeDefined();
+        expect(window.location.href).toBe("");
+    });
 });
