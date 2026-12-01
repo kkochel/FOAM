@@ -1,8 +1,8 @@
 package pl.lodz.uni.biobank.foam.app.sda.handlers;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.PropertyNamingStrategies;
 import org.springframework.context.ApplicationEventPublisher;
 import pl.lodz.uni.biobank.foam.app.sda.api.PermissionDeletedMessage;
 
@@ -20,9 +20,12 @@ public class PermissionDeleted implements MessageHandler {
     }
 
     @Override
-    public void handle(CegaMessageType type, String message) throws JsonProcessingException {
+    public void handle(CegaMessageType type, String message) {
         if (CegaMessageType.PERMISSION_DELETED.equals(type)) {
-            ObjectMapper mapper = new ObjectMapper().setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+            JsonMapper mapper = JsonMapper.builder()
+                    .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                    .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .build();
             PermissionDeletedMessage pm = mapper.readValue(message, PermissionDeletedMessage.class);
 
             eventPublisher.publishEvent(pm);

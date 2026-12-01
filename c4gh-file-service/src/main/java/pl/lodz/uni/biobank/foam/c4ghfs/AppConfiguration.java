@@ -4,7 +4,7 @@ import io.minio.MinioClient;
 import no.elixir.crypt4gh.util.KeyUtils;
 import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -67,8 +67,8 @@ public class AppConfiguration {
     }
 
     @Bean
-    public Jackson2JsonMessageConverter producerJackson2MessageConverter() {
-        return new Jackson2JsonMessageConverter();
+    public JacksonJsonMessageConverter producerJacksonMessageConverter() {
+        return new JacksonJsonMessageConverter();
     }
 
     @Bean

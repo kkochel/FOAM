@@ -3,7 +3,7 @@ package pl.lodz.uni.biobank.foam.c4ghfs
 import no.elixir.crypt4gh.stream.Crypt4GHInputStream
 import no.elixir.crypt4gh.util.KeyUtils
 import org.springframework.util.FileSystemUtils
-import org.testcontainers.shaded.org.apache.commons.io.FileUtils
+import org.apache.commons.io.FileUtils
 import spock.lang.Specification
 
 class C4GhServiceTest extends Specification {

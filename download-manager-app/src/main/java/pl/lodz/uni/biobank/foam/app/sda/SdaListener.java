@@ -1,6 +1,5 @@
 package pl.lodz.uni.biobank.foam.app.sda;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.apache.tomcat.util.json.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +25,7 @@ public class SdaListener {
     }
 
     @RabbitListener(queues = "unknown_schema", errorHandler = "sdaListenerErrorHandler")
-    public void receiveMessage(Object message) throws ParseException, JsonProcessingException {
+    public void receiveMessage(Object message) throws ParseException {
         Message m = (Message) message;
         String messageId = InboxService.messageId(m);
         try {

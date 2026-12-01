@@ -1,7 +1,6 @@
 package pl.lodz.uni.biobank.foam.app.sda.handlers;
 
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.apache.tomcat.util.json.JSONParser;
 import org.apache.tomcat.util.json.ParseException;
 import org.slf4j.Logger;
@@ -19,7 +18,7 @@ public class MessageHandlerService {
         this.head = first;
     }
 
-    public void handle(Object message) throws ParseException, JsonProcessingException {
+    public void handle(Object message) throws ParseException {
         Message m = (Message) message;
         String body = new String(m.getBody(), StandardCharsets.UTF_8);
         LinkedHashMap<String, Object> object = new JSONParser(body).object();
